@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Raj-Xnetwork</title>
+
+  <!-- DPlayer CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/dplayer/dist/DPlayer.min.css">
+  <style>
+    body { margin: 0; font-family: Arial, sans-serif; background: #000; color: #fff; text-align: center; }
+    header { background: #111; padding: 15px; font-size: 24px; font-weight: bold; color: #00ffcc; text-shadow: 0 0 10px #00ffcc; }
+    #dplayer { width: 100%; height: 500px; max-width: 900px; margin: 20px auto; border-radius: 12px; overflow: hidden; box-shadow: 0 0 20px rgba(0, 255, 204, 0.6); }
+    footer { margin-top: 15px; font-size: 16px; color: #aaa; }
+    footer span { color: #00ffcc; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <header>Raj-xnetwork Live Player</header>
+  <div id="dplayer"></div>
+  <footer>Credit :- <span>@cyber_raj1</span></footer>
+
+  <!-- Hls.js and DPlayer JS -->
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@1.4.0/dist/hls.min.js"></script>
+  <script src="https://unpkg.com/dplayer/dist/DPlayer.min.js"></script>
+
+  <script>
+    const STREAM_URL = 'https://dish.slivcdn.com/hls/live/2020591/TEN3HD/master_3500.m3u8';
+
+    const dp = new DPlayer({
+      container: document.getElementById('dplayer'),
+      live: true,
+      autoplay: true,
+      volume: 1,
+      video: {
+        url: STREAM_URL,
+        type: 'customHls'   // custom type we will handle with hls.js
+      },
+      // autoplay often blocked if not muted — set muted true to allow autoplay in browser
+      muted: true
+    });
+
+    // attach hls.js via DPlayer's customType
+    dp.customType = {
+      customHls: function (video, player) {
+        if (window.Hls && Hls.isSupported()) {
+          const hls = new Hls();
+          hls.loadSource(player.options.video.url);
+          hls.attachMedia(video);
+          // log hls events for debugging
+          hls.on(Hls.Events.ERROR, function (event, data) {
+            console.error('HLS error', event, data);
+          });
+        } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+          // Safari native HLS support
+          video.src = player.options.video.url;
+        } else {
+          console.error('No HLS support in this browser');
+        }
+      }
+    };
+  </script>
+</body>
+</html>
